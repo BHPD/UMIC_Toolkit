@@ -15,6 +15,7 @@ dependencies = [
     "customtkinter>=5.2",
     "hyperspy>=2.0",
     "rosettasciio>=0.4",
+    "sparse>=0.15",  # RosettaSciIO needs it to read Velox EDS spectrum images (SI files)
     "python-box>=7",
     "ome-types>=0.5",
     "tifffile>=2024.1",
