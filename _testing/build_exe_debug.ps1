@@ -139,7 +139,9 @@ $expected = [ordered]@{
     'assets\licenses.txt'                                  = 'license window'
     'third_party\GPL-3.0.txt'                              = 'bundled license texts'
     'imaging_metadata_converter\models\imaging.yaml'       = 'biomero-converter metadata model'
-    'linkml_runtime\linkml_model\model\schema\types.yaml'  = 'LinkML schemas (metadata model)'
+    'imaging_metadata_converter\mappings\mappings.json'    = 'biomero-converter metadata mappings'
+    'biomero_converter\gui\logo.ico'                       = 'biomero-converter window icon'
+    'tkinterdnd2\tkdnd'                                    = 'drag and drop (tkdnd)'
     'openslide_bin'                                        = 'OpenSlide native library'
     'rsciio\emd'                                           = 'Velox EMD reader'
 }
