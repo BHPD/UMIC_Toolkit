@@ -25,6 +25,7 @@ Minor updates:
 14. [NEW]       _testing/build_exe_debug.ps1: local debug build of the .exe (throwaway environment, runtime-file check, run in console, optional release zip).
 15. [FIX]       build.spec builds only the one-folder app; it no longer also writes a separate .exe without the libraries next to the build folder.
 16. [CHANGE]    The biomero-converter module opens the GUI that now ships with biomero-converter (>= 0.4.0, [gui] extra) instead of its own copy: per-input selection of images / plates / series, relative output folder, progress bar.
+17. [FIX]       The .exe calls biomero-converter's freeze_support() at startup (requires biomero-converter >= 0.6.5): its worker processes for whole-slide iSyntax files would otherwise each start the toolkit again.
 
 #### v0.1.3 (current)
 Minor updates:

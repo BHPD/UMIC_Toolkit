@@ -83,7 +83,17 @@ class UMICToolkit(customtkinter.CTk):
             return
         cls(self)
 
+def freeze_support():
+    # In the .exe, a worker process (e.g. biomero-converter reading iSyntax files) starts the .exe again: this makes
+    # it do the work instead of opening the toolkit. Must come before anything else.
+    try:
+        from biomero_converter import freeze_support
+    except ImportError:     # optional: the toolkit without the biomero-converter module
+        from multiprocessing import freeze_support
+    freeze_support()
+
 def run():
+    freeze_support()
     app = UMICToolkit()
     app.mainloop()
 
