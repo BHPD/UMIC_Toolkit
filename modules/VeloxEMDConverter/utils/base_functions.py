@@ -12,6 +12,16 @@ from skimage.transform import pyramid_gaussian
 
 excluded_titles = ['a']
 
+def loadImages(file, **kwargs):
+    # hs.load returns a single signal when a file holds one image and a list when it holds
+    # several: always return a list.
+    s = hs.load(file, select_type = 'images', **kwargs)
+    return s if isinstance(s, list) else [s]
+
+def lastFrame(img):
+    # HAADF of a spectrum image is a stack of frames (use the last one); a single HAADF image is 2-D.
+    return img[-1] if img.ndim == 3 else img
+
 def normalizeImg(img, lower, upper):
     img = (img - lower) / (upper - lower)
     img = np.clip(img, 0, 1)
@@ -58,7 +68,7 @@ def processSingleSingle(master, file, export_path, invert, norm, norm_min, norm_
     # Try to process a single .emd file
     try:
         master.popup.configure(text=f'Processing {os.path.basename(file)}\n[Loading]...')
-        s = hs.load(file, reader = 'emd', select_type = 'images', load_SI_image_stack = True)
+        s = loadImages(file, reader = 'emd', load_SI_image_stack = True)
         md = s[0].original_metadata.as_dictionary()
 
         for j in range(len(s)):
@@ -67,7 +77,7 @@ def processSingleSingle(master, file, export_path, invert, norm, norm_min, norm_
                 continue
             master.popup.configure(text=f'{element}\n[Post-processing]...')
             if element == "HAADF":
-                img = np.asarray(s[j])[-1,:,:].astype(dtype = 'uint16')
+                img = lastFrame(np.asarray(s[j])).astype(dtype = 'uint16')
                 if invert == 1:
                     img = np.invert(img)
             else:
@@ -114,7 +124,7 @@ def processMosaicSingle(master, folder, export_path, invert, norm, norm_min, nor
     file_paths = [os.path.join(folder, i) for i in files]
 
     # Load the first .emd file for initalization purposes
-    s = hs.load(file_paths[0], select_type = 'images')
+    s = loadImages(file_paths[0])
     elements = [s[i].metadata.General.title 
                 for i in range(len(s))
                 if s[i].metadata.General.title not in excluded_titles]
@@ -133,14 +143,14 @@ def processMosaicSingle(master, folder, export_path, invert, norm, norm_min, nor
     # Try to process each .emd file and write the raw images it contains as .tiff files       
     for i in file_paths:
         master.popup.configure(text=f'Processing {os.path.basename(i)}\n[Loading]...')
-        s = hs.load(i, select_type = 'images', load_SI_image_stack = True)
+        s = loadImages(i, load_SI_image_stack = True)
         md = s[0].original_metadata.as_dictionary()
         for j in range(len(s)):
             element = s[j].metadata.General.title
             if element in excluded_titles:
                 continue
             elif element == "HAADF":
-                img = np.asarray(s[j])[-1,:,:].astype('uint16')
+                img = lastFrame(np.asarray(s[j])).astype('uint16')
                 if invert == 1:
                     img = np.invert(img)
             else:
@@ -223,7 +233,7 @@ def processMosaicMulti(master, folder, export_path, invert, norm, norm_min, norm
     # Load the first .emd file for initalization purposes
     elements = []
     for c, path in enumerate(file_paths):
-        s = hs.load(path[0], select_type = 'images')
+        s = loadImages(path[0])
         elements.append([s[i].metadata.General.title 
                     for i in range(len(s))
                     if s[i].metadata.General.title not in excluded_titles])
@@ -242,14 +252,14 @@ def processMosaicMulti(master, folder, export_path, invert, norm, norm_min, norm
     # Try to process each .emd file and write the raw images it contains as .tiff files       
         for file in path:
             master.popup.configure(text=f'Processing {os.path.basename(file)}\n[Loading]...')
-            s = hs.load(file, select_type = 'images', load_SI_image_stack = True)
+            s = loadImages(file, load_SI_image_stack = True)
             md = s[0].original_metadata.as_dictionary()
             for j in range(len(s)):
                 element = s[j].metadata.General.title
                 if element in excluded_titles:
                     continue
                 elif element == "HAADF":
-                    img = np.asarray(s[j])[-1,:,:].astype('uint16')
+                    img = lastFrame(np.asarray(s[j])).astype('uint16')
                     if invert == 1:
                         img = np.invert(img)
                 else:
