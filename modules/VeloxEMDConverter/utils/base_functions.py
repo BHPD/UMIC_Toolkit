@@ -18,6 +18,10 @@ def loadImages(file, **kwargs):
     s = hs.load(file, select_type = 'images', **kwargs)
     return s if isinstance(s, list) else [s]
 
+def lastFrame(img):
+    # HAADF of a spectrum image is a stack of frames (use the last one); a single HAADF image is 2-D.
+    return img[-1] if img.ndim == 3 else img
+
 def normalizeImg(img, lower, upper):
     img = (img - lower) / (upper - lower)
     img = np.clip(img, 0, 1)
@@ -73,7 +77,7 @@ def processSingleSingle(master, file, export_path, invert, norm, norm_min, norm_
                 continue
             master.popup.configure(text=f'{element}\n[Post-processing]...')
             if element == "HAADF":
-                img = np.asarray(s[j])[-1,:,:].astype(dtype = 'uint16')
+                img = lastFrame(np.asarray(s[j])).astype(dtype = 'uint16')
                 if invert == 1:
                     img = np.invert(img)
             else:
@@ -146,7 +150,7 @@ def processMosaicSingle(master, folder, export_path, invert, norm, norm_min, nor
             if element in excluded_titles:
                 continue
             elif element == "HAADF":
-                img = np.asarray(s[j])[-1,:,:].astype('uint16')
+                img = lastFrame(np.asarray(s[j])).astype('uint16')
                 if invert == 1:
                     img = np.invert(img)
             else:
@@ -255,7 +259,7 @@ def processMosaicMulti(master, folder, export_path, invert, norm, norm_min, norm
                 if element in excluded_titles:
                     continue
                 elif element == "HAADF":
-                    img = np.asarray(s[j])[-1,:,:].astype('uint16')
+                    img = lastFrame(np.asarray(s[j])).astype('uint16')
                     if invert == 1:
                         img = np.invert(img)
                 else:

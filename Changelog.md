@@ -28,6 +28,7 @@ Minor updates:
 17. [FIX]       The .exe calls biomero-converter's freeze_support() at startup (requires biomero-converter >= 0.6.5): its worker processes for whole-slide iSyntax files would otherwise each start the toolkit again.
 18. [FIX]       Added the missing sparse dependency: without it the EMD Converter cannot read Velox spectrum images (SI files), in Python and in the .exe.
 19. [FIX]       EMD Converter: .emd files that contain a single image no longer fail with "'Signal2D' object is not subscriptable".
+20. [FIX]       EMD Converter: a single (2-D) HAADF image no longer fails with "too many indices for array"; only HAADF stacks of a spectrum image are reduced to their last frame.
 
 #### v0.1.3 (current)
 Minor updates:
